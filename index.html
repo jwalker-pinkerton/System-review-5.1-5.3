@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purr-fect Winter Break: Systems of Equations Review</title>
+<style>
+  :root {
+    --night: #13294b;
+    --night2: #24467a;
+    --ice: #eaf4ff;
+    --card: #ffffff;
+    --ink: #1d2b3a;
+    --muted: #5b6b7c;
+    --berry: #d6336c;
+    --pine: #2f9e44;
+    --gold: #f59f00;
+    --sky: #1c7ed6;
+    --l1: #1c7ed6;
+    --l2: #e8590c;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { background: #3d6aa8; }
+  html, body { margin: 0; min-height: 100vh; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--night) 0%, var(--night2) 70%, #3d6aa8 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  /* ---------- snow ---------- */
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .flake { position: absolute; top: -20px; color: #fff; opacity: .8; animation: fall linear infinite; user-select: none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .flake { display: none; } }
+
+  main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 18px 16px 60px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: pop .35s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h1, h2, h3 { margin: 0 0 8px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .btn {
+    font: inherit; font-weight: 700; border: none; border-radius: 999px; padding: 12px 22px; cursor: pointer;
+    background: var(--berry); color: #fff; box-shadow: 0 4px 0 #a61e4d; transition: transform .08s, filter .15s;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #a61e4d; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.green { background: var(--pine); box-shadow: 0 4px 0 #1f6e30; }
+  .btn.blue { background: var(--sky); box-shadow: 0 4px 0 #1559a0; }
+  .btn.ghost { background: #edf2f7; color: var(--ink); box-shadow: 0 4px 0 #c5ced8; }
+  .btn.gold { background: var(--gold); color: #3a2600; box-shadow: 0 4px 0 #b77400; }
+  .btn.small { padding: 8px 14px; font-size: .92rem; }
+
+  /* ---------- top bar ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #fff; margin-bottom: 14px; flex-wrap: wrap; }
+  .topbar .title { font-weight: 800; font-size: 1.1rem; letter-spacing: .3px; }
+  .pill { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; }
+  .iconbtn { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25); color: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-weight: 700; }
+
+  /* ---------- title screen ---------- */
+  .hero { text-align: center; color: #fff; padding: 10px 0 18px; }
+  .hero h1 { font-size: clamp(1.8rem, 5vw, 3rem); text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .hero p { font-size: 1.1rem; opacity: .95; max-width: 640px; margin: 6px auto; }
+  .hero .cats { font-size: 3rem; margin: 6px 0; }
+  .intro { max-width: 640px; margin: 0 auto; }
+  .intro label { font-weight: 700; display: block; margin-bottom: 6px; }
+  .intro input { width: 100%; font: inherit; font-size: 1.1rem; padding: 12px 14px; border: 2px solid #cdd8e4; border-radius: 12px; }
+  .intro ul { padding-left: 20px; line-height: 1.6; }
+  .center { text-align: center; }
+
+  /* ---------- map ---------- */
+  .suitcase { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .slots { display: flex; gap: 10px; flex-wrap: wrap; }
+  .slot { width: 64px; height: 64px; border-radius: 14px; border: 3px dashed #b9c7d6; display: grid; place-items: center; font-size: 2rem; background: #f6f9fc; }
+  .slot.filled { border-style: solid; border-color: var(--pine); background: #ebfbee; animation: bounce .6s; }
+  @keyframes bounce { 30% { transform: scale(1.2); } 60% { transform: scale(.95); } }
+  .stations { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 16px; }
+  .station { text-align: left; cursor: pointer; border: none; font: inherit; color: inherit; position: relative; transition: transform .12s; }
+  .station:hover { transform: translateY(-3px); }
+  .station .big { font-size: 2.4rem; }
+  .station h3 { margin-top: 6px; }
+  .station .sub { color: var(--muted); font-size: .95rem; }
+  .station .who { font-size: .9rem; margin-top: 8px; }
+  .stars { color: var(--gold); font-size: 1.2rem; letter-spacing: 2px; margin-top: 6px; min-height: 1.4em; }
+  .badge { position: absolute; top: 12px; right: 12px; font-size: .8rem; font-weight: 800; background: #ebfbee; color: var(--pine); padding: 4px 8px; border-radius: 999px; }
+  .station.blizzard { background: linear-gradient(135deg, #fff 0%, #e7f5ff 100%); }
+
+  /* ---------- play ---------- */
+  .playgrid { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .playgrid { grid-template-columns: 1fr; } .mascot-col { display: flex; align-items: center; gap: 12px; } }
+  .mascot-col { position: sticky; top: 12px; }
+  .mascot { width: 170px; max-width: 40vw; display: block; margin: 0 auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); }
+  .mascot.jump { animation: jump .5s; }
+  .mascot.shake { animation: shake .45s; }
+  @keyframes jump { 40% { transform: translateY(-16px) rotate(-4deg); } }
+  @keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+  .bubble { background: #fff; border-radius: 16px; padding: 12px 14px; position: relative; font-weight: 700; margin-top: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .bubble::before { content: ""; position: absolute; top: -10px; left: 50%; margin-left: -10px; border: 10px solid transparent; border-top: 0; border-bottom-color: #fff; }
+  @media (max-width: 760px) { .bubble { margin-top: 0; flex: 1; } .bubble::before { top: 50%; left: -10px; margin: -10px 0 0; border: 10px solid transparent; border-left: 0; border-right-color: #fff; } .mascot { width: 110px; } }
+
+  .progress { height: 12px; background: rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, #ffd43b, #ff922b); width: 0; transition: width .4s; }
+
+  .qhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #fff; background: var(--sky); padding: 4px 10px; border-radius: 999px; }
+  .tag.sub { background: #ae3ec9; } .tag.concept { background: #f08c00; } .tag.word { background: var(--pine); }
+  .story { color: var(--muted); font-style: italic; margin: 6px 0 12px; }
+  .prompt { font-size: 1.15rem; font-weight: 700; margin: 6px 0 10px; }
+
+  .system { display: inline-flex; align-items: stretch; gap: 10px; margin: 6px 0 14px; padding: 10px 18px; background: #f3f7fb; border-radius: 14px; }
+  .system .brace { font-size: 3.2rem; line-height: 1; color: #8aa0b6; font-family: Georgia, serif; display: flex; align-items: center; }
+  .system .eqs { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .eq { font-family: "Cambria Math", "Cambria", "Times New Roman", serif; font-size: 1.45rem; white-space: nowrap; }
+  .eq i { font-style: italic; }
+  .eq .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .78em; margin: 0 2px; }
+  .frac > span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 2px; }
+  .inline-eq { font-family: "Cambria Math", "Cambria", "Times New Roman", serif; font-size: 1.1em; white-space: nowrap; }
+
+  .scenario { background: #fff9db; border: 2px solid #ffe066; border-radius: 14px; padding: 14px; margin-bottom: 12px; line-height: 1.5; }
+  .scenario .done { margin-top: 8px; font-size: .95rem; color: #5c4a00; }
+  .scenario .done div { margin-top: 3px; }
+
+  .answer-xy { display: flex; align-items: center; gap: 6px; font-size: 1.8rem; font-family: "Cambria Math", "Times New Roman", serif; flex-wrap: wrap; }
+  .answer-xy input { width: 92px; font-size: 1.4rem; padding: 8px; text-align: center; border: 2px solid #cdd8e4; border-radius: 12px; font-family: inherit; }
+  .answer-xy input:focus, .intro input:focus { outline: 3px solid #74c0fc; border-color: #74c0fc; }
+  .special { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .choice { font: inherit; font-weight: 700; padding: 12px 16px; border-radius: 14px; border: 2px solid #cdd8e4; background: #fff; cursor: pointer; text-align: left; transition: background .12s, border-color .12s; }
+  .choice:hover:not(:disabled) { border-color: var(--sky); background: #e7f5ff; }
+  .choice.selected { border-color: var(--sky); background: #d0ebff; }
+  .choice.wrong { border-color: #fa5252; background: #fff5f5; color: #c92a2a; text-decoration: line-through; }
+  .choice.right { border-color: var(--pine); background: #ebfbee; color: #2b8a3e; }
+  .choice:disabled { cursor: default; }
+  .choices { display: grid; gap: 10px; margin: 10px 0; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+
+  .hintbox { margin-top: 14px; border-radius: 14px; padding: 12px 14px; background: #e7f5ff; border-left: 6px solid var(--sky); display: none; line-height: 1.5; }
+  .hintbox.show { display: block; animation: pop .3s; }
+  .hintbox .h { margin-top: 6px; }
+  .hintbox .h:first-child { margin-top: 0; }
+  .fbbox { margin-top: 12px; border-radius: 14px; padding: 12px 14px; display: none; font-weight: 700; line-height: 1.45; }
+  .fbbox.show { display: block; animation: pop .3s; }
+  .fbbox.good { background: #ebfbee; color: #2b8a3e; border-left: 6px solid var(--pine); }
+  .fbbox.bad { background: #fff4e6; color: #a34700; border-left: 6px solid #fd7e14; }
+  .solution { margin-top: 12px; border-radius: 14px; padding: 12px 14px; background: #f8f0fc; border-left: 6px solid #ae3ec9; display: none; line-height: 1.55; }
+  .solution.show { display: block; animation: pop .3s; }
+  .solution ol { margin: 6px 0 0; padding-left: 22px; }
+
+  .graphwrap { display: none; margin-top: 12px; text-align: center; }
+  .graphwrap.show { display: block; animation: pop .3s; }
+  canvas { max-width: 100%; height: auto; border-radius: 12px; background: #fff; border: 1px solid #dee6ee; }
+  .legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; font-size: .95rem; margin-top: 6px; }
+  .legend > span::before { content: ""; display: inline-block; width: 18px; height: 4px; margin-right: 6px; vertical-align: middle; border-radius: 2px; background: currentColor; }
+
+  .fishpop { position: fixed; font-size: 2rem; pointer-events: none; z-index: 50; animation: fishup 1.1s ease-out forwards; }
+  @keyframes fishup { to { transform: translateY(-120px) scale(1.3); opacity: 0; } }
+
+  /* ---------- results ---------- */
+  .results { text-align: center; }
+  .results .bigstars { font-size: 3rem; color: var(--gold); letter-spacing: 6px; }
+  .results .item { font-size: 4rem; margin: 8px 0; animation: bounce .8s; }
+  .tally { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .tally div { background: #f3f7fb; border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+  .review-list { text-align: left; max-width: 620px; margin: 10px auto; }
+  .review-list li { margin: 4px 0; }
+
+  .confetti { position: fixed; top: -40px; font-size: 1.8rem; z-index: 60; pointer-events: none; animation: confall 3.2s ease-in forwards; }
+  @keyframes confall { to { transform: translateY(115vh) rotate(540deg); } }
+
+  .footer-note { color: rgba(255,255,255,.75); text-align: center; margin-top: 18px; font-size: .9rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main>
+  <div class="topbar">
+    <div class="title">🐾 Purr-fect Winter Break</div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+      <span class="pill" id="fishTotal" title="Fish treats earned">🐟 0</span>
+      <span class="pill" id="streakPill" title="First-try streak">🔥 0</span>
+      <button class="iconbtn" id="soundBtn" aria-label="Toggle sound">🔊</button>
+      <button class="iconbtn" id="homeBtn" aria-label="Back to the cabin map">🏠 Map</button>
+    </div>
+  </div>
+
+  <!-- TITLE -->
+  <section class="screen active" id="screen-title">
+    <div class="hero">
+      <div class="cats" aria-hidden="true">🐱❄️🐈‍⬛🧣🐈</div>
+      <h1>Purr-fect Winter Break</h1>
+      <p>The Cat Crew is packing up for a snowy winter break at the cabin, but every suitcase is locked with a <b>system of equations</b>! Solve systems to pack each cat's gear and get everyone out the door.</p>
+    </div>
+    <div class="card intro">
+      <label for="nameInput">What's your cat name, Agent?</label>
+      <input id="nameInput" maxlength="24" placeholder="e.g., Sir Fluffington" autocomplete="off">
+      <ul>
+        <li>🐟 Earn <b>3 fish treats</b> for a first-try answer, 2 after one hint, 1 after two.</li>
+        <li>💡 Wrong answer? You'll get a <b>hint</b>, then a <b>bigger hint</b>, then the full solution.</li>
+        <li>📝 Keep <b>scratch paper and graph paper</b> out and show your work, just like on the quiz!</li>
+        <li>🧳 Finish all 4 stations to pack the suitcase and start winter break.</li>
+      </ul>
+      <div class="center"><button class="btn" id="startBtn">Let's Pack! 🐾</button></div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" id="screen-map">
+    <div class="card">
+      <div class="suitcase">
+        <div style="font-size:3rem" aria-hidden="true">🧳</div>
+        <div style="flex:1; min-width:220px">
+          <h2 id="mapHello">Winter Break Packing List</h2>
+          <div style="color:var(--muted)">Finish a station to pack its item. Replay any station for new problems and more stars!</div>
+        </div>
+        <div class="slots" id="slots"></div>
+      </div>
+    </div>
+    <div class="stations" id="stations"></div>
+    <div class="footer-note">Topics: solving systems by graphing &amp; substitution · one solution, no solution, infinite solutions · word problems</div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="screen-play">
+    <div class="progress"><div id="progBar"></div></div>
+    <div class="playgrid">
+      <div class="mascot-col">
+        <div id="mascot"></div>
+        <div class="bubble" id="bubble" aria-live="polite">Let's do this!</div>
+      </div>
+      <div class="card" id="qcard">
+        <div class="qhead">
+          <span class="tag" id="qtag">Graphing</span>
+          <span id="qcount" style="font-weight:700; color:var(--muted)">1 / 6</span>
+        </div>
+        <div id="qscenario"></div>
+        <div class="story" id="qstory"></div>
+        <div class="prompt" id="qprompt"></div>
+        <div id="qsystem"></div>
+        <div id="qanswer"></div>
+        <div class="actions" id="qactions"></div>
+        <div class="fbbox" id="fb" aria-live="polite"></div>
+        <div class="hintbox" id="hints"></div>
+        <div class="graphwrap" id="graphwrap">
+          <canvas id="graph" width="440" height="440" aria-label="Graph of the two lines"></canvas>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="solution" id="solution"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="screen-results">
+    <div class="card results" id="resultsCard"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+"use strict";
+
+/* =========================================================
+   FORMATTING HELPERS
+   Equation strings use:  {a/b} for fractions, − for minus.
+   ========================================================= */
+function fmtEq(s) {
+  let out = s.replace(/\{([^/}]+)\/([^}]+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
+  out = out.replace(/(^|[^a-zA-Z<"=\/])([xy])(?![a-zA-Z])/g, '$1<i>$2</i>');
+  return out;
+}
+const ie = s => `<span class="inline-eq">${fmtEq(s)}</span>`;   // inline equation in text
+const pt = (x, y) => `(${neg(x)}, ${neg(y)})`;
+function neg(n) { return String(n).replace(/^-/, '−'); }
+
+/* Solve a1x+b1y=c1, a2x+b2y=c2 */
+function solveStd(std) {
+  const [[a1, b1, c1], [a2, b2, c2]] = std;
+  const det = a1 * b2 - a2 * b1;
+  if (det !== 0) return { type: 'point', x: (c1 * b2 - c2 * b1) / det, y: (a1 * c2 - a2 * c1) / det };
+  if (a1 * c2 === a2 * c1 && b1 * c2 === b2 * c1) return { type: 'inf' };
+  return { type: 'none' };
+}
+const satisfies = (line, x, y) => Math.abs(line[0] * x + line[1] * y - line[2]) < 1e-9;
+
+/* =========================================================
+   QUESTION BANKS
+   std = each equation rewritten as ax + by = c (used for checking + graphing)
+   ========================================================= */
+const GRAPH = [
+  { story: "Pepper is mapping two sledding trails in the snowy yard.", eqs: ["y − 2 = −(x − 4)", "y = 3x − 2"], std: [[1, 1, 6], [-3, 1, -2]],
+    hints: [`Rewrite ${ie("y − 2 = −(x − 4)")} in slope-intercept form: distribute the −1, then add 2. You get ${ie("y = −x + 6")}.`,
+            `Line 1: start at (0, 6), go down 1 and right 1. Line 2: start at (0, −2), go up 3 and right 1. Where do they cross?`],
+    sol: [`${ie("y = −x + 6")} and ${ie("y = 3x − 2")}`, "The lines cross at (2, 4).", `Check: 4 = −2 + 6 ✓ and 4 = 3(2) − 2 ✓`] },
+  { story: "Two snowmen are rolling snowballs across the yard.", eqs: ["y = x + 3", "y − 2 = −{2/3}(x + 6)"], std: [[-1, 1, 3], [2, 3, -6]],
+    hints: [`Point-slope form ${ie("y − y₁ = m(x − x₁)")} gives you a point and a slope. Careful with signs: ${ie("x + 6")} means x₁ = −6, so the point is (−6, 2) and the slope is −2/3.`,
+            `Plot (−6, 2), then go down 2 and right 3 to reach (−3, 0). Line 1 starts at (0, 3) with slope 1. Do they share a point?`],
+    sol: ["Line 1 passes through (0, 3), (−1, 2), (−2, 1), (−3, 0).", "Line 2 passes through (−6, 2), (−3, 0), (0, −2).", "They cross at (−3, 0)."] },
+  { story: "Shadow is laying out a straight path of paw prints in the snow.", eqs: ["x + 3y = 9", "y = 2"], std: [[1, 3, 9], [0, 1, 2]],
+    hints: [`${ie("y = 2")} is a horizontal line through y = 2. For ${ie("x + 3y = 9")}, find the intercepts: x-intercept (9, 0) and y-intercept (0, 3).`,
+            `Draw the line through (0, 3) and (9, 0). It reaches a height of 2 when ${ie("x + 3(2) = 9")}.`],
+    sol: [`Horizontal line ${ie("y = 2")}.`, `${ie("x + 3y = 9")} passes through (0, 3), (3, 2), (9, 0).`, "They cross at (3, 2)."] },
+  { story: "Mittens is stringing two rows of holiday lights on the cabin.", eqs: ["y = {1/3}x + 1", "x − 3y = 6"], std: [[-1, 3, 3], [1, -3, 6]],
+    hints: [`Put ${ie("x − 3y = 6")} in slope-intercept form: subtract x from both sides, then divide every term by −3.`,
+            `You should get ${ie("y = {1/3}x − 2")}. Compare its slope and y-intercept with ${ie("y = {1/3}x + 1")}.`],
+    sol: [`${ie("x − 3y = 6")} → ${ie("−3y = −x + 6")} → ${ie("y = {1/3}x − 2")}`, "Both lines have slope 1/3 but different y-intercepts (1 and −2).", "The lines are parallel, so they never cross: <b>No Solution</b>."] },
+  { story: "Luna is planning a route between two cat-tree towers.", eqs: ["x = −4", "y + 1 = {1/2}(x − 2)"], std: [[1, 0, -4], [-1, 2, -4]],
+    hints: [`${ie("x = −4")} is a vertical line. The second equation is point-slope form through (2, −1) with slope 1/2. (Careful: ${ie("y + 1")} means y₁ = −1.)`,
+            `From (2, −1), go left 2 and down 1 each step: (0, −2), (−2, −3), (−4, … ). Stop when x = −4.`],
+    sol: [`Vertical line at x = −4.`, `${ie("y + 1 = {1/2}(x − 2)")} passes through (2, −1), (0, −2), (−2, −3), (−4, −4).`, "They cross at (−4, −4)."] },
+  { story: "Two cats knit identical patterns for matching sweaters. Or are they?", eqs: ["y = −{2/3}x + 2", "4x + 6y = 12"], std: [[2, 3, 6], [4, 6, 12]],
+    hints: [`Solve ${ie("4x + 6y = 12")} for y: subtract 4x, then divide every term by 6.`,
+            `${ie("4x + 6y = 12")} becomes ${ie("y = −{2/3}x + 2")}. Compare it to the first equation. What happens when two equations make the SAME line?`],
+    sol: [`${ie("6y = −4x + 12")} → ${ie("y = −{2/3}x + 2")}`, "Same slope AND same y-intercept, so it's the same line.", "Every point on the line works: <b>Infinite Solutions</b>."] },
+  { story: "Pepper and Shadow are racing across the frozen pond.", eqs: ["y = {1/2}x − 1", "y = −{1/4}x + 5"], std: [[-1, 2, -2], [1, 4, 20]],
+    hints: [`Both are in slope-intercept form. Line 1: b = −1, m = 1/2 (up 1, right 2). Line 2: b = 5, m = −1/4 (down 1, right 4).`,
+            `Line 1 hits (0, −1), (2, 0), (4, 1), (6, 2), (8, 3). Line 2 hits (0, 5), (4, 4), (8, 3). See a match?`],
+    sol: ["Line 1: (0, −1), (2, 0), (4, 1), (6, 2), (8, 3)", "Line 2: (0, 5), (4, 4), (8, 3)", "They cross at (8, 3). Check: 3 = ½(8) − 1 ✓ and 3 = −¼(8) + 5 ✓"] },
+  { story: "Socks is hanging a garland and a straight shelf of stockings.", eqs: ["y = 3", "y − 1 = 2(x + 2)"], std: [[0, 1, 3], [-2, 1, 5]],
+    hints: [`${ie("y = 3")} is horizontal. Rewrite ${ie("y − 1 = 2(x + 2)")}: distribute to get ${ie("y − 1 = 2x + 4")}, then add 1.`,
+            `${ie("y = 2x + 5")} starts at (0, 5) and goes up 2, right 1. Where does it reach a height of 3?`],
+    sol: [`${ie("y = 2x + 5")} passes through (−2, 1), (−1, 3), (0, 5).`, `It meets ${ie("y = 3")} at (−1, 3).`] },
+  { story: "Two sled tracks run down the hill side by side.", eqs: ["y = −2x + 1", "y + 4 = −2(x − 1)"], std: [[2, 1, 1], [2, 1, -2]],
+    hints: [`Rewrite ${ie("y + 4 = −2(x − 1)")} in slope-intercept form: distribute the −2, then subtract 4.`,
+            `You get ${ie("y = −2x − 2")}. Compare with ${ie("y = −2x + 1")}. Same slope? Same y-intercept?`],
+    sol: [`${ie("y + 4 = −2x + 2")} → ${ie("y = −2x − 2")}`, "Both slopes are −2, but the y-intercepts are 1 and −2.", "Parallel lines never meet: <b>No Solution</b>."] },
+  { story: "Two kittens followed the exact same trail of treats.", eqs: ["y = 2x + 1", "y − 3 = 2(x − 1)"], std: [[-2, 1, 1], [-2, 1, 1]],
+    hints: [`Rewrite ${ie("y − 3 = 2(x − 1)")}: distribute to get ${ie("y − 3 = 2x − 2")}, then add 3.`,
+            `You get ${ie("y = 2x + 1")}, the same as the first equation! What does it mean when the two lines are identical?`],
+    sol: [`${ie("y − 3 = 2x − 2")} → ${ie("y = 2x + 1")}`, "Both equations make the same line.", "<b>Infinite Solutions</b>."] },
+  { story: "Luna and Mittens are walking toward the mailbox to send holiday cards.", eqs: ["y = −x − 2", "y = {1/2}x + 4"], std: [[1, 1, -2], [-1, 2, 8]],
+    hints: [`Line 1: b = −2, slope −1. Line 2: b = 4, slope 1/2. The intersection is to the LEFT of the y-axis.`,
+            `Going left, line 1 hits (−2, 0), (−4, 2). Going left, line 2 hits (−2, 3), (−4, 2).`],
+    sol: ["Line 1: (0, −2), (−2, 0), (−4, 2)", "Line 2: (0, 4), (−2, 3), (−4, 2)", "They cross at (−4, 2)."] },
+  { story: "Shadow drops a fishing line through the ice near a straight fence.", eqs: ["y − 4 = −3(x − 1)", "x = 3"], std: [[3, 1, 7], [1, 0, 3]],
+    hints: [`${ie("x = 3")} is a vertical line. Rewrite ${ie("y − 4 = −3(x − 1)")} → ${ie("y = −3x + 7")}.`,
+            `Plug x = 3 into ${ie("y = −3x + 7")} to see how high line 1 is when it crosses x = 3.`],
+    sol: [`${ie("y = −3x + 7")} passes through (1, 4), (2, 1), (3, −2).`, `It meets ${ie("x = 3")} at (3, −2).`] },
+];
+
+const SUB = [
+  { story: "Cocoa recipe #1: marshmallows and whipped cream.", eqs: ["3x + 3y = 0", "2x + 5y = −9"], std: [[3, 3, 0], [2, 5, -9]],
+    hints: [`Isolate a variable in the first equation: ${ie("3y = −3x")}, so ${ie("y = −x")}.`,
+            `Substitute: ${ie("2x + 5(−x) = −9")} → ${ie("−3x = −9")}.`],
+    sol: [`${ie("y = −x")}`, `${ie("2x + 5(−x) = −9")} → ${ie("−3x = −9")} → ${ie("x = 3")}`, `${ie("y = −3")}`, "Solution: (3, −3)"] },
+  { story: "Pepper is measuring peppermint sticks and cocoa scoops.", eqs: ["x − y = 5", "2x + 3y = 25"], std: [[1, -1, 5], [2, 3, 25]],
+    hints: [`Solve the first equation for x: ${ie("x = y + 5")}.`,
+            `Substitute: ${ie("2(y + 5) + 3y = 25")} → ${ie("5y + 10 = 25")}.`],
+    sol: [`${ie("x = y + 5")}`, `${ie("2(y + 5) + 3y = 25")} → ${ie("5y = 15")} → ${ie("y = 3")}`, `${ie("x = 3 + 5 = 8")}`, "Solution: (8, 3)"] },
+  { story: "Mittens tries to balance two cookie recipes.", eqs: ["−2x + y = 5", "4x − 2y = 6"], std: [[-2, 1, 5], [4, -2, 6]],
+    hints: [`Solve the first equation for y: ${ie("y = 2x + 5")}.`,
+            `Substitute: ${ie("4x − 2(2x + 5) = 6")} → ${ie("4x − 4x − 10 = 6")}. What happened to x? Is the leftover statement true?`],
+    sol: [`${ie("y = 2x + 5")}`, `${ie("4x − 2(2x + 5) = 6")} → ${ie("−10 = 6")}`, "The variables disappeared and the statement is FALSE.", "<b>No Solution</b> (the lines are parallel)."] },
+  { story: "Socks doubles a gingerbread recipe.", eqs: ["3x − 6y = 12", "x = 2y + 4"], std: [[3, -6, 12], [1, -2, 4]],
+    hints: [`x is already isolated! Substitute ${ie("(2y + 4)")} for x in the first equation.`,
+            `${ie("3(2y + 4) − 6y = 12")} → ${ie("6y + 12 − 6y = 12")}. What happened to y? Is the leftover statement true?`],
+    sol: [`${ie("3(2y + 4) − 6y = 12")} → ${ie("12 = 12")}`, "The variables disappeared and the statement is TRUE.", "<b>Infinite Solutions</b> (it's the same line)."] },
+  { story: "Luna is pouring warm milk into mugs.", eqs: ["y = 4x − 3", "3x − 2y = −4"], std: [[-4, 1, -3], [3, -2, -4]],
+    hints: [`Replace y in the second equation with ${ie("(4x − 3)")}. Use parentheses!`,
+            `${ie("3x − 2(4x − 3) = −4")} → ${ie("3x − 8x + 6 = −4")}. Careful: −2 · −3 = +6.`],
+    sol: [`${ie("3x − 2(4x − 3) = −4")} → ${ie("−5x + 6 = −4")} → ${ie("−5x = −10")} → ${ie("x = 2")}`, `${ie("y = 4(2) − 3 = 5")}`, "Solution: (2, 5)"] },
+  { story: "Shadow counts sprinkles on the holiday cookies.", eqs: ["x + y = 11", "y = −3x + 1"], std: [[1, 1, 11], [3, 1, 1]],
+    hints: [`Substitute ${ie("(−3x + 1)")} for y in ${ie("x + y = 11")}.`,
+            `${ie("x + (−3x + 1) = 11")} → ${ie("−2x + 1 = 11")}.`],
+    sol: [`${ie("−2x + 1 = 11")} → ${ie("−2x = 10")} → ${ie("x = −5")}`, `${ie("y = −3(−5) + 1 = 16")}`, "Solution: (−5, 16)"] },
+  { story: "Pepper is splitting candy canes between two stockings.", eqs: ["y = {1/3}x + 4", "x − 3y = 3"], std: [[-1, 3, 12], [1, -3, 3]],
+    hints: [`Substitute ${ie("({1/3}x + 4)")} for y in the second equation.`,
+            `${ie("x − 3({1/3}x + 4) = 3")} → ${ie("x − x − 12 = 3")}. What happened to x? Is the leftover statement true?`],
+    sol: [`${ie("x − 3({1/3}x + 4) = 3")} → ${ie("−12 = 3")}`, "FALSE statement with no variables left.", "<b>No Solution</b>."] },
+  { story: "Mittens is stacking cocoa mugs on two shelves.", eqs: ["x = y + 3", "5x − y = 7"], std: [[1, -1, 3], [5, -1, 7]],
+    hints: [`Replace x in the second equation with ${ie("(y + 3)")}.`,
+            `${ie("5(y + 3) − y = 7")} → ${ie("4y + 15 = 7")}.`],
+    sol: [`${ie("4y + 15 = 7")} → ${ie("4y = −8")} → ${ie("y = −2")}`, `${ie("x = −2 + 3 = 1")}`, "Solution: (1, −2)"] },
+  { story: "Socks is sorting fish-shaped cookies and star cookies.", eqs: ["−x − y = −9", "−3x + y = 1"], std: [[-1, -1, -9], [-3, 1, 1]],
+    hints: [`The easiest variable to isolate is y in the second equation: ${ie("y = 3x + 1")}.`,
+            `Substitute: ${ie("−x − (3x + 1) = −9")} → ${ie("−4x − 1 = −9")}. Distribute that negative!`],
+    sol: [`${ie("y = 3x + 1")}`, `${ie("−x − (3x + 1) = −9")} → ${ie("−4x = −8")} → ${ie("x = 2")}`, `${ie("y = 3(2) + 1 = 7")}`, "Solution: (2, 7)"] },
+  { story: "Luna has two versions of the same hot cider recipe.", eqs: ["−12x − 3y = 18", "y = −4x − 6"], std: [[-12, -3, 18], [4, 1, -6]],
+    hints: [`Substitute ${ie("(−4x − 6)")} for y in the first equation.`,
+            `${ie("−12x − 3(−4x − 6) = 18")} → ${ie("−12x + 12x + 18 = 18")}. What's left?`],
+    sol: [`${ie("−12x + 12x + 18 = 18")} → ${ie("18 = 18")}`, "TRUE statement with no variables left.", "<b>Infinite Solutions</b>."] },
+  { story: "Shadow is mixing a batch of catnip tea.", eqs: ["3x + 2y = 16", "x − y = 2"], std: [[3, 2, 16], [1, -1, 2]],
+    hints: [`Solve the second equation for x: ${ie("x = y + 2")}.`,
+            `${ie("3(y + 2) + 2y = 16")} → ${ie("5y + 6 = 16")}.`],
+    sol: [`${ie("5y + 6 = 16")} → ${ie("5y = 10")} → ${ie("y = 2")}`, `${ie("x = 2 + 2 = 4")}`, "Solution: (4, 2)"] },
+  { story: "Pepper is baking pies for the neighbors before break.", eqs: ["y = {1/2}x + 1", "3x − 4y = 2"], std: [[-1, 2, 2], [3, -4, 2]],
+    hints: [`Substitute ${ie("({1/2}x + 1)")} for y in the second equation.`,
+            `${ie("3x − 4({1/2}x + 1) = 2")} → ${ie("3x − 2x − 4 = 2")}.`],
+    sol: [`${ie("x − 4 = 2")} → ${ie("x = 6")}`, `${ie("y = {1/2}(6) + 1 = 4")}`, "Solution: (6, 4)"] },
+];
+
+const NOSOL = "No Solution", INF = "Infinite Solutions";
+const CONCEPT = [
+  { prompt: "When graphed, two lines have the <b>same slope</b> but <b>different y-intercepts</b>. What does that tell us about the solution set?",
+    options: ["The system has no solution.", "The system has one solution.", "The system has two solutions.", "The system has infinitely many solutions."],
+    hints: ["Same slope, different starting point. Picture two railroad tracks.", "Parallel lines never touch, so there's no point that is on BOTH lines."],
+    sol: ["Same slope + different y-intercepts = parallel lines.", "Parallel lines never intersect → <b>no solution</b>."] },
+  { prompt: "When graphed, two equations produce <b>the exact same line</b>. What does that tell us about the solution set?",
+    options: ["The system has infinitely many solutions.", "The system has one solution.", "The system has two solutions.", "The system has no solution."],
+    hints: ["If the lines lie on top of each other, how many points do they share?", "EVERY point on one line is also on the other line."],
+    sol: ["Same line → the lines share every point.", "<b>Infinitely many solutions</b>."] },
+  { prompt: "When graphed, two lines <b>cross at exactly one point</b>. What does that tell us about the solution set?",
+    options: ["The system has one solution.", "The system has two solutions.", "The system has no solution.", "The system has infinitely many solutions."],
+    hints: ["The solution to a system is where the lines meet.", "How many places do the lines meet?"],
+    sol: ["The intersection point is the one ordered pair that works in both equations.", "<b>One solution</b>."] },
+  { prompt: `While solving a system by substitution, Mittens' variables all cancel out and she ends up with ${ie("7 = 7")}. What does this mean?`,
+    options: ["The system has infinitely many solutions.", "The solution is x = 7.", "The solution is (7, 7).", "The system has no solution."],
+    hints: ["Is 7 = 7 a true or false statement?", "A TRUE statement with no variables left means the two equations are the same line."],
+    sol: ["The variables disappeared and the statement is true.", "Both equations describe the same line → <b>infinitely many solutions</b>."] },
+  { prompt: `While solving a system by substitution, Shadow's variables all cancel out and he ends up with ${ie("0 = −5")}. What does this mean?`,
+    options: ["The system has no solution.", "The solution is x = 0.", "The solution is (0, −5).", "The system has infinitely many solutions."],
+    hints: ["Is 0 = −5 a true or false statement?", "A FALSE statement with no variables left means the lines never meet."],
+    sol: ["The variables disappeared and the statement is false.", "The lines are parallel → <b>no solution</b>."] },
+  { prompt: `Which of the following is a solution to this system?`, eqs: ["y = −2x + 7", "3x − y = 8"],
+    options: ["(3, 1)", "(1, 5)", NOSOL, INF],
+    hints: ["Plug each point into BOTH equations. A solution must make both equations true.", "(1, 5) works in the first equation, but check the second: 3(1) − 5 = −2, not 8."],
+    sol: [`Substitute: ${ie("3x − (−2x + 7) = 8")} → ${ie("5x = 15")} → ${ie("x = 3")}, ${ie("y = 1")}`, "Check (3, 1): 1 = −6 + 7 ✓, 9 − 1 = 8 ✓"] },
+  { prompt: `Which of the following is a solution to this system?`, eqs: ["y = x − 4", "3x + y = 8"],
+    options: ["(3, −1)", "(2, −2)", NOSOL, INF],
+    hints: ["Plug each point into BOTH equations.", "(2, −2) works in y = x − 4, but 3(2) + (−2) = 4, not 8."],
+    sol: [`Substitute: ${ie("3x + (x − 4) = 8")} → ${ie("4x = 12")} → ${ie("x = 3")}, ${ie("y = −1")}`, "Check (3, −1): −1 = 3 − 4 ✓, 9 − 1 = 8 ✓"] },
+  { prompt: `Which of the following is a solution to this system?`, eqs: ["y = 2x + 5", "4x − 2y = 3"],
+    options: [NOSOL, "(1, 7)", "(−1, 3)", INF],
+    hints: ["Try substitution: replace y with (2x + 5) in the second equation.", `${ie("4x − 2(2x + 5) = 3")} → ${ie("−10 = 3")}. True or false?`],
+    sol: [`${ie("4x − 2(2x + 5) = 3")} → ${ie("−10 = 3")}, which is false.`, "<b>No Solution</b>. (Both points work in the first equation only.)"] },
+  { prompt: `Which of the following is a solution to this system?`, eqs: ["y = −x + 6", "2x + 2y = 12"],
+    options: [INF, "(1, 4)", "(6, 6)", NOSOL],
+    hints: ["Try rewriting 2x + 2y = 12 in slope-intercept form.", `Divide by 2: ${ie("x + y = 6")} → ${ie("y = −x + 6")}. Look familiar?`],
+    sol: [`${ie("2x + 2y = 12")} → ${ie("y = −x + 6")}, the same line as the first equation.`, "<b>Infinite Solutions</b>."] },
+  { prompt: `Is (2, −1) a solution to this system?`, eqs: ["x + y = 1", "2x − y = 5"],
+    options: ["Yes, it works in both equations.", "No, it only works in the first equation.", "No, it only works in the second equation.", "No, it doesn't work in either equation."],
+    hints: ["Substitute x = 2 and y = −1 into the first equation. Then do the same for the second.", "First: 2 + (−1) = 1. Second: 2(2) − (−1) = 4 + 1 = ?"],
+    sol: ["2 + (−1) = 1 ✓", "2(2) − (−1) = 5 ✓", "<b>Yes</b>, it works in both equations."] },
+  { prompt: `How many solutions does this system have?`, eqs: ["y = 3x + 2", "y = −3x + 2"],
+    options: ["Exactly one solution", "No solution", "Infinitely many solutions", "Exactly two solutions"],
+    hints: ["Compare the slopes. Are they the same or different?", "Different slopes (3 and −3) means the lines are NOT parallel, so they must cross somewhere."],
+    sol: ["The slopes are different, so the lines cross exactly once, at (0, 2).", "<b>Exactly one solution</b>."] },
+];
+
+/* Word problems: each becomes 6 steps */
+const WORD = [
+  { title: "The Cat Sitter", who: "🐟",
+    text: "While the Cat Crew is away for winter break, someone needs to feed the goldfish. <b>Whisker Watchers</b> charges a $20 booking fee plus $8 per day. <b>Purrfect Pals</b> charges a $50 booking fee plus $5 per day.",
+    vars: ["x = number of days, y = total cost ($)", "x = total cost ($), y = number of days", "x = Whisker Watchers, y = Purrfect Pals", "x = $8 per day, y = $5 per day"],
+    systems: [["y = 8x + 20", "y = 5x + 50"], ["y = 20x + 8", "y = 50x + 5"], ["y = 8x + 50", "y = 5x + 20"], ["y = 28x", "y = 55x"]],
+    std: [[-8, 1, 20], [-5, 1, 50]],
+    solveHints: [`Both equations equal y, so set them equal: ${ie("8x + 20 = 5x + 50")}.`, `${ie("3x = 30")} → ${ie("x = 10")}. Plug x = 10 into either equation to find y.`],
+    solveSol: [`${ie("8x + 20 = 5x + 50")} → ${ie("3x = 30")} → ${ie("x = 10")}`, `${ie("y = 8(10) + 20 = 100")}`, "Solution: (10, 100)"],
+    interp: ["At 10 days, both cat sitters cost $100.", "At 100 days, both cat sitters cost $10.", "Whisker Watchers costs $10 and Purrfect Pals costs $100.", "After 10 days, both cat sitters are free."],
+    compare: { q: "Which cat sitter is cheaper for a <b>6-day</b> break?", options: ["Whisker Watchers", "Purrfect Pals", "They cost the same"],
+      hints: ["Plug x = 6 into each equation.", "Whisker Watchers: 8(6) + 20 = ? Purrfect Pals: 5(6) + 50 = ?"],
+      sol: ["Whisker Watchers: 8(6) + 20 = $68", "Purrfect Pals: 5(6) + 50 = $80", "<b>Whisker Watchers</b> is cheaper."] },
+    when: { q: "When is <b>Purrfect Pals</b> the better deal?", options: ["When the break is more than 10 days", "When the break is fewer than 10 days", "Only at exactly 10 days", "Never"],
+      hints: ["Purrfect Pals has a bigger booking fee but a smaller daily rate.", "The costs are equal at 10 days. After that, the smaller daily rate pulls ahead."],
+      sol: ["Before 10 days, the smaller booking fee wins (Whisker Watchers).", "After 10 days, the smaller daily rate wins: <b>Purrfect Pals is better for more than 10 days</b>."] } },
+  { title: "The Scarf Race", who: "🧣",
+    text: "Mittens and Socks are knitting scarves for the trip to the snowy cabin. <b>Mittens</b> has already knit 12 inches and knits 3 inches per hour. <b>Socks</b> has knit 4 inches and knits 5 inches per hour.",
+    vars: ["x = hours spent knitting, y = scarf length (inches)", "x = scarf length (inches), y = hours spent knitting", "x = Mittens' scarf, y = Socks' scarf", "x = 3 inches, y = 5 inches"],
+    systems: [["y = 3x + 12", "y = 5x + 4"], ["y = 12x + 3", "y = 4x + 5"], ["y = 3x + 4", "y = 5x + 12"], ["y = 15x", "y = 9x"]],
+    std: [[-3, 1, 12], [-5, 1, 4]],
+    solveHints: [`Set the expressions equal: ${ie("3x + 12 = 5x + 4")}.`, `Subtract 3x and subtract 4: ${ie("8 = 2x")}, so x = 4. Now find y.`],
+    solveSol: [`${ie("3x + 12 = 5x + 4")} → ${ie("8 = 2x")} → ${ie("x = 4")}`, `${ie("y = 3(4) + 12 = 24")}`, "Solution: (4, 24)"],
+    interp: ["After 4 hours, both scarves are 24 inches long.", "After 24 hours, both scarves are 4 inches long.", "Mittens' scarf is 4 inches and Socks' scarf is 24 inches.", "Both cats knit 4 inches per hour."],
+    compare: { q: "Whose scarf is longer after <b>2 hours</b>?", options: ["Mittens", "Socks", "They are the same length"],
+      hints: ["Plug x = 2 into each equation.", "Mittens: 3(2) + 12 = ? Socks: 5(2) + 4 = ?"],
+      sol: ["Mittens: 3(2) + 12 = 18 inches", "Socks: 5(2) + 4 = 14 inches", "<b>Mittens</b> has the longer scarf."] },
+    when: { q: "When is <b>Socks'</b> scarf longer than Mittens' scarf?", options: ["After more than 4 hours", "Before 4 hours", "Only at exactly 4 hours", "Never, Mittens started ahead"],
+      hints: ["Socks starts behind but knits faster.", "They're tied at 4 hours. The faster knitter pulls ahead after that."],
+      sol: ["Socks knits faster (5 in/hr vs. 3 in/hr), so Socks catches up at 4 hours.", "<b>Socks' scarf is longer after 4 hours</b>."] } },
+  { title: "The Treat Stash", who: "🍪",
+    text: "Before break, <b>Luna</b> has a stash of 40 fish treats and eats 2 treats per day. <b>Oreo</b> starts with 10 treats and collects 4 more treats each day from the neighbors.",
+    vars: ["x = number of days, y = number of treats", "x = number of treats, y = number of days", "x = Luna's treats, y = Oreo's treats", "x = 2 treats, y = 4 treats"],
+    systems: [["y = −2x + 40", "y = 4x + 10"], ["y = 2x + 40", "y = 4x + 10"], ["y = 40x − 2", "y = 10x + 4"], ["y = −2x + 10", "y = 4x + 40"]],
+    std: [[2, 1, 40], [-4, 1, 10]],
+    solveHints: [`Set them equal: ${ie("−2x + 40 = 4x + 10")}.`, `Add 2x and subtract 10: ${ie("30 = 6x")}, so x = 5. Now find y.`],
+    solveSol: [`${ie("−2x + 40 = 4x + 10")} → ${ie("30 = 6x")} → ${ie("x = 5")}`, `${ie("y = 4(5) + 10 = 30")}`, "Solution: (5, 30)"],
+    interp: ["On day 5, Luna and Oreo each have 30 treats.", "On day 30, Luna and Oreo each have 5 treats.", "Luna has 5 treats and Oreo has 30 treats.", "Both cats eat 5 treats per day."],
+    compare: { q: "Who has more treats on <b>day 3</b>?", options: ["Luna", "Oreo", "They have the same amount"],
+      hints: ["Plug x = 3 into each equation.", "Luna: −2(3) + 40 = ? Oreo: 4(3) + 10 = ?"],
+      sol: ["Luna: −2(3) + 40 = 34 treats", "Oreo: 4(3) + 10 = 22 treats", "<b>Luna</b> has more."] },
+    when: { q: "When does <b>Oreo</b> have more treats than Luna?", options: ["After more than 5 days", "Before 5 days", "Only on day 5", "Never"],
+      hints: ["Oreo's stash grows and Luna's stash shrinks.", "They're tied on day 5. Who's ahead after that?"],
+      sol: ["Oreo gains treats every day while Luna loses them.", "<b>Oreo has more after 5 days</b>."] } },
+  { title: "The Ski Lodge Shuttle", who: "🚐",
+    text: "The Cat Crew needs a ride to the ski lodge. <b>Snowball Shuttle</b> charges $24 plus $5 per mile. <b>Frosty Fares</b> charges $60 plus $3 per mile.",
+    vars: ["x = number of miles, y = total cost ($)", "x = total cost ($), y = number of miles", "x = Snowball Shuttle, y = Frosty Fares", "x = $5 per mile, y = $3 per mile"],
+    systems: [["y = 5x + 24", "y = 3x + 60"], ["y = 24x + 5", "y = 60x + 3"], ["y = 5x + 60", "y = 3x + 24"], ["y = 29x", "y = 63x"]],
+    std: [[-5, 1, 24], [-3, 1, 60]],
+    solveHints: [`Set them equal: ${ie("5x + 24 = 3x + 60")}.`, `${ie("2x = 36")} → x = 18. Plug it in to find y.`],
+    solveSol: [`${ie("5x + 24 = 3x + 60")} → ${ie("2x = 36")} → ${ie("x = 18")}`, `${ie("y = 5(18) + 24 = 114")}`, "Solution: (18, 114)"],
+    interp: ["At 18 miles, both shuttles cost $114.", "At 114 miles, both shuttles cost $18.", "Snowball Shuttle costs $18 and Frosty Fares costs $114.", "Both shuttles charge $18 per mile."],
+    compare: { q: "Which shuttle is cheaper for a <b>10-mile</b> trip?", options: ["Snowball Shuttle", "Frosty Fares", "They cost the same"],
+      hints: ["Plug x = 10 into each equation.", "Snowball: 5(10) + 24 = ? Frosty: 3(10) + 60 = ?"],
+      sol: ["Snowball Shuttle: 5(10) + 24 = $74", "Frosty Fares: 3(10) + 60 = $90", "<b>Snowball Shuttle</b> is cheaper."] },
+    when: { q: "When is <b>Frosty Fares</b> the better deal?", options: ["When the trip is more than 18 miles", "When the trip is fewer than 18 miles", "Only at exactly 18 miles", "Never"],
+      hints: ["Frosty Fares has a bigger starting fee but a smaller per-mile rate.", "They cost the same at 18 miles. Which is cheaper for long trips?"],
+      sol: ["Frosty Fares charges less per mile, so it wins on long trips.", "<b>Frosty Fares is better for trips longer than 18 miles</b>."] } },
+];
+
+/* =========================================================
+   STATIONS
+   ========================================================= */
+const STATIONS = [
+  { id: "graph", name: "Snowy Graph Yard", icon: "❄️", item: "🧣", itemName: "Cozy Scarf", cat: "Pepper", blurb: "Solve systems by graphing", tag: "Graphing", tagClass: "", n: 6 },
+  { id: "sub", name: "Cocoa Kitchen", icon: "☕", item: "🧤", itemName: "Mittens", cat: "Mittens", blurb: "Solve systems by substitution", tag: "Substitution", tagClass: "sub", n: 6 },
+  { id: "concept", name: "Cozy Quiz Corner", icon: "🧶", item: "🐟", itemName: "Travel Treats", cat: "Luna", blurb: "Number of solutions & checking points", tag: "Concepts", tagClass: "concept", n: 6 },
+  { id: "word", name: "Trip Planner Desk", icon: "🗺️", item: "🛷", itemName: "Snow Sled", cat: "Shadow", blurb: "Word problems: define, write, solve, interpret", tag: "Word Problem", tagClass: "word", n: 2 },
+];
+const BLIZZARD = { id: "blizzard", name: "Mixed Blizzard", icon: "🌨️", blurb: "8 random problems from every station", tag: "Mixed", tagClass: "", n: 8 };
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem("catWinterBreak") || "{}"); } catch (e) { return {}; } },
+  set(v) { try { localStorage.setItem("catWinterBreak", JSON.stringify(v)); } catch (e) {} }
+};
+let save = Object.assign({ name: "", fish: 0, stars: {}, packed: {}, celebrated: false }, store.get());
+let sound = true;
+let streak = 0;
+let run = null;   // current round
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- tasks ---------- */
+function systemTask(p, kind) {
+  return { kind: "xy", mode: kind, tag: kind === "graph" ? "Graphing" : "Substitution", tagClass: kind === "graph" ? "" : "sub",
+    story: p.story, prompt: kind === "graph" ? "Solve by graphing. Where do the lines cross?" : "Solve by substitution.",
+    eqs: p.eqs, std: p.std, answer: solveStd(p.std), hints: p.hints, sol: p.sol, graph: kind === "graph" };
+}
+function conceptTask(p) {
+  return { kind: "mc", tag: "Concepts", tagClass: "concept", prompt: p.prompt, eqs: p.eqs, options: p.options, correct: p.options[0],
+    hints: p.hints, sol: p.sol };
+}
+function wordTasks(w) {
+  const base = { tag: "Word Problem", tagClass: "word", scenario: w };
+  const sysLabel = s => s.map(e => ie(e)).join(" &nbsp;and&nbsp; ");
+  return [
+    Object.assign({}, base, { kind: "mc", step: "a", label: "Define the variables", prompt: "a. Define your variables.", options: w.vars, correct: w.vars[0],
+      hints: ["x is the quantity that changes on its own (the input, like days, hours or miles). y is the total that depends on it (the output).", "Look for the words \"per day\", \"per hour\" or \"per mile\". That unit is x."],
+      sol: [`<b>${w.vars[0]}</b>`], record: w.vars[0] }),
+    Object.assign({}, base, { kind: "mc", step: "b", label: "Write the system", prompt: "b. Write the system of equations.", options: w.systems.map(sysLabel), correct: sysLabel(w.systems[0]),
+      hints: [`Use ${ie("y = mx + b")}. The rate (\"per ___\") is the slope m. The one-time starting amount is b.`, "Match each rate with its own starting amount. Does the amount go up or down over time?"],
+      sol: [`<b>${sysLabel(w.systems[0])}</b>`, "The rate is the slope; the starting amount is the y-intercept."], record: sysLabel(w.systems[0]) }),
+    Object.assign({}, base, { kind: "xy", step: "c", label: "Solve", prompt: "c. Solve the system (by substitution or graphing).", eqs: w.systems[0], std: w.std, answer: solveStd(w.std),
+      hints: w.solveHints, sol: w.solveSol, graph: false, record: null }),
+    Object.assign({}, base, { kind: "mc", step: "d", label: "Interpret", prompt: "d. Interpret your solution.", options: w.interp, correct: w.interp[0],
+      hints: ["Your solution is (x, y). Use your variable definitions to put each number into words.", "The x-value is the input (days, hours, miles...) and the y-value is the total."],
+      sol: [`<b>${w.interp[0]}</b>`], record: w.interp[0] }),
+    Object.assign({}, base, { kind: "mc", step: "e", label: "Compare", prompt: "e. " + w.compare.q, options: w.compare.options, correct: w.compare.options[0],
+      hints: w.compare.hints, sol: w.compare.sol, record: w.compare.options[0], keepOrder: true }),
+    Object.assign({}, base, { kind: "mc", step: "f", label: "When?", prompt: "f. " + w.when.q, options: w.when.options, correct: w.when.options[0],
+      hints: w.when.hints, sol: w.when.sol, record: w.when.options[0] }),
+  ];
+}
+function buildTasks(stationId) {
+  if (stationId === "graph") return shuffle(GRAPH).slice(0, 6).map(p => systemTask(p, "graph"));
+  if (stationId === "sub") return shuffle(SUB).slice(0, 6).map(p => systemTask(p, "sub"));
+  if (stationId === "concept") return shuffle(CONCEPT).slice(0, 6).map(conceptTask);
+  if (stationId === "word") return shuffle(WORD).slice(0, 2).flatMap(wordTasks);
+  // blizzard
+  const mix = [...shuffle(GRAPH).slice(0, 3).map(p => systemTask(p, "graph")),
+               ...shuffle(SUB).slice(0, 3).map(p => systemTask(p, "sub")),
+               ...shuffle(CONCEPT).slice(0, 2).map(conceptTask)];
+  return shuffle(mix);
+}
+
+/* =========================================================
+   MASCOT
+   ========================================================= */
+const CAT_COLORS = { graph: ["#f4a261", "#e76f51"], sub: ["#adb5bd", "#7048e8"], concept: ["#ffe8cc", "#d6336c"], word: ["#495057", "#2f9e44"], blizzard: ["#f4a261", "#1c7ed6"] };
+function catSVG(mood, fur, scarf) {
+  const eyes = {
+    happy: `<path d="M38 60 q7 -9 14 0" stroke="#222" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M68 60 q7 -9 14 0" stroke="#222" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+    think: `<ellipse cx="45" cy="58" rx="6" ry="7" fill="#2b2b2b"/><ellipse cx="75" cy="58" rx="6" ry="7" fill="#2b2b2b"/><circle cx="47" cy="55" r="2" fill="#fff"/><circle cx="77" cy="55" r="2" fill="#fff"/>`,
+    oops: `<circle cx="45" cy="58" r="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="75" cy="58" r="8" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="45" cy="60" r="3.5" fill="#222"/><circle cx="75" cy="60" r="3.5" fill="#222"/><path d="M36 46 l14 4 M84 46 l-14 4" stroke="#222" stroke-width="3" stroke-linecap="round"/>`,
+  }[mood] || "";
+  const mouth = mood === "oops" ? `<ellipse cx="60" cy="78" rx="4" ry="3" fill="#7a2e2e"/>` :
+    `<path d="M60 72 q-5 7 -11 3 M60 72 q5 7 11 3" stroke="#333" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  return `<svg class="mascot" id="catsvg" viewBox="0 0 120 130" role="img" aria-label="Cat mascot looking ${mood}">
+    <polygon points="22,48 30,8 56,34" fill="${fur}"/><polygon points="98,48 90,8 64,34" fill="${fur}"/>
+    <polygon points="29,40 33,18 48,34" fill="#ffc9c9"/><polygon points="91,40 87,18 72,34" fill="#ffc9c9"/>
+    <ellipse cx="60" cy="64" rx="42" ry="36" fill="${fur}"/>
+    <path d="M52 30 q8 6 16 0 M48 37 q12 7 24 0" stroke="rgba(0,0,0,.18)" stroke-width="3" fill="none"/>
+    ${eyes}
+    <polygon points="55,67 65,67 60,72" fill="#f783ac"/>
+    ${mouth}
+    <path d="M30 70 h-20 M30 75 l-19 5 M90 70 h20 M90 75 l19 5" stroke="#555" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="20" y="92" width="80" height="16" rx="8" fill="${scarf}"/>
+    <rect x="34" y="92" width="7" height="16" fill="rgba(255,255,255,.55)"/><rect x="56" y="92" width="7" height="16" fill="rgba(255,255,255,.55)"/><rect x="78" y="92" width="7" height="16" fill="rgba(255,255,255,.55)"/>
+    <rect x="74" y="100" width="15" height="28" rx="5" fill="${scarf}"/><rect x="74" y="112" width="15" height="5" fill="rgba(255,255,255,.55)"/>
+  </svg>`;
+}
+function setCat(mood, anim) {
+  const c = CAT_COLORS[run ? run.station.id : "graph"] || CAT_COLORS.graph;
+  $("mascot").innerHTML = catSVG(mood, c[0], c[1]);
+  if (anim) { const el = $("catsvg"); el.classList.add(anim); }
+}
+function say(msg) { $("bubble").innerHTML = msg; }
+
+/* =========================================================
+   SOUND
+   ========================================================= */
+let actx = null;
+function beep(freqs, dur = 0.12, type = "sine") {
+  if (!sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      const t = actx.currentTime + i * dur;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+    });
+  } catch (e) {}
+}
+const sfx = { right: () => beep([660, 880, 1175], 0.11), wrong: () => beep([220, 180], 0.16, "triangle"), hint: () => beep([520], 0.1), win: () => beep([523, 659, 784, 1047, 1319], 0.13) };
+
+/* =========================================================
+   SCREENS
+   ========================================================= */
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $("screen-" + id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function updateTop() {
+  $("fishTotal").textContent = "🐟 " + save.fish;
+  $("streakPill").textContent = "🔥 " + streak;
+}
+
+function renderMap() {
+  $("mapHello").textContent = (save.name ? save.name + "'s " : "") + "Winter Break Packing List";
+  $("slots").innerHTML = STATIONS.map(s => `<div class="slot ${save.packed[s.id] ? "filled" : ""}" title="${s.itemName}">${save.packed[s.id] ? s.item : ""}</div>`).join("");
+  const starStr = n => n ? "★".repeat(n) + "☆".repeat(3 - n) : "";
+  $("stations").innerHTML = [...STATIONS, BLIZZARD].map(s => `
+    <button class="card station ${s.id === "blizzard" ? "blizzard" : ""}" data-id="${s.id}">
+      ${save.packed[s.id] ? '<span class="badge">PACKED ✓</span>' : ""}
+      <div class="big" aria-hidden="true">${s.icon}</div>
+      <h3>${s.name}</h3>
+      <div class="sub">${s.blurb}</div>
+      ${s.cat ? `<div class="who">🐱 Help <b>${s.cat}</b> pack the <b>${s.itemName}</b> ${s.item}</div>` : `<div class="who">🏆 Bonus fish for brave cats</div>`}
+      <div class="stars">${starStr(save.stars[s.id])}</div>
+    </button>`).join("");
+  document.querySelectorAll(".station").forEach(b => b.addEventListener("click", () => startRound(b.dataset.id)));
+  updateTop();
+}
+
+/* =========================================================
+   ROUND / QUESTION FLOW
+   ========================================================= */
+function startRound(id) {
+  const station = STATIONS.find(s => s.id === id) || BLIZZARD;
+  run = { station, tasks: buildTasks(id), i: 0, fish: 0, max: 0, firstTry: 0, missed: [] };
+  run.max = run.tasks.length * 3;
+  show("play");
+  renderTask();
+}
+
+const GREET = {
+  graph: ["Rewrite each line in y = mx + b, then graph!", "Find where the lines cross!", "Slope is rise over run. You got this!"],
+  sub: ["Isolate one variable, then substitute!", "Parentheses are your friend!", "Watch those negative signs!"],
+  concept: ["Think about what the lines look like!", "Check the point in BOTH equations!", "Purr-haps think about slopes?"],
+  word: ["Read carefully. What changes? What's the total?", "Rate = slope, start = y-intercept!", "Let's plan this trip!"],
+  blizzard: ["Snowstorm of problems incoming!", "Mix it up!", "Stay frosty!"],
+};
+const PRAISE = ["Purr-fect! 😺", "Meow-velous!", "Claw-some work!", "You're the cat's pajamas!", "Fur-tastic!", "Paws-itively right!", "Hiss-terically good!", "Snow way, that's right!"];
+const OOPS = ["Hmm, not quite. Check out the hint!", "Close, but let's look again.", "Whisker-close! Try the hint.", "Oops! Every cat lands on its feet eventually."];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function renderTask() {
+  const t = run.tasks[run.i];
+  run.state = { tries: 0, hintLevel: 0, done: false, mcSel: null, special: null };
+  $("progBar").style.width = (run.i / run.tasks.length * 100) + "%";
+  $("qtag").className = "tag " + (t.tagClass || "");
+  $("qtag").textContent = t.tag;
+  $("qcount").textContent = `${run.i + 1} / ${run.tasks.length}`;
+  setCat("think");
+  say(pick(GREET[run.station.id] || GREET.blizzard));
+
+  // scenario (word problems)
+  if (t.scenario) {
+    const prev = run.tasks.slice(0, run.i).filter(x => x.scenario === t.scenario);
+    $("qscenario").innerHTML = `<div class="scenario"><b>${t.scenario.who} ${t.scenario.title}</b><br>${t.scenario.text}
+      ${prev.length ? `<div class="done">${prev.map(p => `<div>✅ <b>${p.step}.</b> ${p.record || (p.answer.type === "point" ? pt(p.answer.x, p.answer.y) : "")}</div>`).join("")}</div>` : ""}</div>`;
+  } else $("qscenario").innerHTML = "";
+  $("qstory").textContent = t.story ? "🐾 " + t.story : "";
+  $("qstory").style.display = t.story ? "" : "none";
+  $("qprompt").innerHTML = t.prompt;
+
+  // system display
+  if (t.eqs) {
+    const dots = t.graph ? [`<span class="dot" style="background:var(--l1)"></span>`, `<span class="dot" style="background:var(--l2)"></span>`] : ["", ""];
+    $("qsystem").innerHTML = `<div class="system"><span class="brace">{</span><div class="eqs">${t.eqs.map((e, k) => `<div class="eq">${dots[k]}${fmtEq(e)}</div>`).join("")}</div></div>`;
+  } else $("qsystem").innerHTML = "";
+
+  // answer area
+  if (t.kind === "xy") {
+    $("qanswer").innerHTML = `
+      <div class="answer-xy" aria-label="Enter the solution as an ordered pair">
+        <span>(</span><label class="sr" for="ax">x value</label><input id="ax" inputmode="numeric" placeholder="x" autocomplete="off">
+        <span>,</span><label class="sr" for="ay">y value</label><input id="ay" inputmode="numeric" placeholder="y" autocomplete="off"><span>)</span>
+      </div>
+      <div class="special">
+        <button class="choice" data-sp="none">🚫 No Solution</button>
+        <button class="choice" data-sp="inf">♾️ Infinite Solutions</button>
+      </div>`;
+    const clearSp = () => { run.state.special = null; document.querySelectorAll("[data-sp]").forEach(b => b.classList.remove("selected")); };
+    ["ax", "ay"].forEach(id => { $(id).addEventListener("input", clearSp); $(id).addEventListener("keydown", e => { if (e.key === "Enter") check(); }); });
+    document.querySelectorAll("[data-sp]").forEach(b => b.addEventListener("click", () => {
+      if (run.state.done) return;
+      const was = b.classList.contains("selected");
+      clearSp();
+      if (!was) { b.classList.add("selected"); run.state.special = b.dataset.sp; $("ax").value = ""; $("ay").value = ""; }
+    }));
+  } else {
+    const opts = t.keepOrder ? t.options.slice() : shuffle(t.options);
+    $("qanswer").innerHTML = `<div class="choices">${opts.map((o, k) => `<button class="choice" data-opt="${k}">${String.fromCharCode(65 + k)}. ${o}</button>`).join("")}</div>`;
+    run.state.opts = opts;
+    document.querySelectorAll("[data-opt]").forEach(b => b.addEventListener("click", () => {
+      if (run.state.done || b.disabled) return;
+      document.querySelectorAll("[data-opt]").forEach(x => x.classList.remove("selected"));
+      b.classList.add("selected"); run.state.mcSel = +b.dataset.opt;
+    }));
+  }
+
+  $("qactions").innerHTML = `<button class="btn green" id="checkBtn">Check Answer ✔</button>
+    <button class="btn ghost small" id="hintBtn">💡 Hint (−1 🐟)</button>`;
+  $("checkBtn").addEventListener("click", check);
+  $("hintBtn").addEventListener("click", () => { if (!run.state.done && run.state.hintLevel < 2) { showHint(run.state.hintLevel + 1); sfx.hint(); say("Here's a nudge! 🐾"); } });
+
+  ["fb", "hints", "solution", "graphwrap"].forEach(id => { $(id).className = $(id).className.replace(/\s*show/g, ""); });
+  $("hints").innerHTML = ""; $("solution").innerHTML = ""; $("fb").innerHTML = "";
+  if (t.kind === "xy") setTimeout(() => $("ax") && $("ax").focus({ preventScroll: true }), 50);
+}
+
+function showHint(level) {
+  const t = run.tasks[run.i];
+  run.state.hintLevel = Math.max(run.state.hintLevel, level);
+  const shown = t.hints.slice(0, run.state.hintLevel);
+  $("hints").innerHTML = shown.map((h, k) => `<div class="h"><b>${k === 0 ? "💡 Hint:" : "💡💡 Bigger hint:"}</b> ${h}</div>`).join("");
+  $("hints").classList.add("show");
+  if (t.graph && run.state.hintLevel >= 2) drawGraph(t, false);
+  if (run.state.hintLevel >= 2) $("hintBtn").disabled = true;
+}
+
+function parseNum(s) {
+  s = (s || "").trim().replace(/[−–—]/g, "-").replace(/\s+/g, "");
+  if (!s) return NaN;
+  if (/^-?\d+(\.\d+)?\/-?\d+(\.\d+)?$/.test(s)) { const [a, b] = s.split("/").map(Number); return b ? a / b : NaN; }
+  if (/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return Number(s);
+  return NaN;
+}
+const close = (a, b) => Math.abs(a - b) < 1e-6;
+
+function check() {
+  const t = run.tasks[run.i], st = run.state;
+  if (st.done) return;
+  let correct = false, msg = "";
+  if (t.kind === "xy") {
+    const ans = t.answer;
+    if (st.special) {
+      correct = st.special === ans.type;
+      if (!correct) {
+        if (ans.type === "point") msg = "These lines DO cross at one point. Look for a single ordered pair.";
+        else if (st.special === "none") msg = "Not quite. Do the lines ever meet? Compare the slopes AND the y-intercepts carefully.";
+        else msg = "Not quite. Are these really the same line? Compare the y-intercepts carefully.";
+      }
+    } else {
+      const x = parseNum($("ax").value), y = parseNum($("ay").value);
+      if (isNaN(x) || isNaN(y)) {
+        say("Type a number in both boxes, or pick No Solution / Infinite Solutions. 🐾");
+        setCat("think", "shake");
+        return;   // not counted as an attempt
+      }
+      if (ans.type === "point") {
+        correct = close(x, ans.x) && close(y, ans.y);
+        if (!correct) {
+          const s1 = satisfies(t.std[0], x, y), s2 = satisfies(t.std[1], x, y);
+          if (close(x, ans.y) && close(y, ans.x)) msg = "So close! It looks like your x and y are switched. Remember: (x, y).";
+          else if (s1 && !s2) msg = `Your point works in the FIRST equation, but not the second. A solution has to work in BOTH.`;
+          else if (s2 && !s1) msg = `Your point works in the SECOND equation, but not the first. A solution has to work in BOTH.`;
+          else msg = "That point isn't on either line. Check your work: plug it into both equations.";
+        }
+      } else {
+        const s1 = satisfies(t.std[0], x, y), s2 = satisfies(t.std[1], x, y);
+        if (ans.type === "inf" && s1 && s2) msg = `Your point does work, but it isn't the ONLY one! Look at what kind of system this is.`;
+        else if (ans.type === "inf") msg = t.graph ? "Hmm. Rewrite both equations in y = mx + b. What do you notice about the two lines?" : "Hmm. When you substitute, what happens to the variables? Is the leftover statement true or false?";
+        else msg = t.graph ? "Hmm. Rewrite both equations in y = mx + b and compare slopes. Do these lines ever meet?" : "Hmm. When you substitute, what happens to the variables? Is there really a point where the lines meet?";
+      }
+    }
+  } else {
+    if (st.mcSel === null) { say("Pick an answer first! 🐾"); setCat("think", "shake"); return; }
+    correct = st.opts[st.mcSel] === t.correct;
+    if (!correct) {
+      const btn = document.querySelector(`[data-opt="${st.mcSel}"]`);
+      btn.classList.remove("selected"); btn.classList.add("wrong"); btn.disabled = true;
+      st.mcSel = null;
+    }
+  }
+
+  st.tries++;
+  if (correct) return win();
+  if (t.kind === "xy" && st.special) { st.special = null; document.querySelectorAll("[data-sp]").forEach(x => x.classList.remove("selected")); }
+  sfx.wrong();
+  streak = 0; updateTop();
+  setCat("oops", "shake");
+  if (st.tries >= 3) return reveal(msg);
+  say(pick(OOPS));
+  fb(msg || "Not quite yet. Read the hint below and try again!", false);
+  showHint(Math.min(2, Math.max(st.tries, st.hintLevel + 1)));
+}
+
+function fb(html, good) {
+  const el = $("fb");
+  el.className = "fbbox show " + (good ? "good" : "bad");
+  el.innerHTML = html;
+}
+
+function win() {
+  const t = run.tasks[run.i], st = run.state;
+  st.done = true;
+  const earned = Math.max(1, 3 - st.hintLevel);
+  run.fish += earned; save.fish += earned;
+  if (st.tries === 1 && st.hintLevel === 0) { run.firstTry++; streak++; } else streak = 0;
+  store.set(save); updateTop();
+  sfx.right();
+  setCat("happy", "jump");
+  let streakMsg = streak >= 3 ? ` 🔥 ${streak} in a row!` : "";
+  say(pick(PRAISE) + streakMsg);
+  fb(`Correct! +${earned} 🐟 ${earned === 3 ? "(first try!)" : ""}`, true);
+  fishPop(earned);
+  if (t.kind === "mc") markMC(); else lockXY();
+  showSolution(false);
+  nextButton();
+}
+
+function reveal(msg) {
+  const t = run.tasks[run.i];
+  run.state.done = true;
+  run.missed.push(t);
+  say("That's okay! Study the solution, and you'll get the next one. 😸");
+  fb((msg ? msg + "<br>" : "") + "Here's how to solve it. Copy the steps onto your scratch paper!", false);
+  if (t.kind === "mc") markMC(); else lockXY();
+  showSolution(true);
+  nextButton();
+}
+
+function lockXY() {
+  document.querySelectorAll("#qanswer input, [data-sp]").forEach(el => el.disabled = true);
+  const t = run.tasks[run.i];
+  if (t.answer.type !== "point") document.querySelector(`[data-sp="${t.answer.type}"]`).classList.add("right");
+}
+function markMC() {
+  const t = run.tasks[run.i];
+  document.querySelectorAll("[data-opt]").forEach(b => {
+    b.disabled = true;
+    if (run.state.opts[+b.dataset.opt] === t.correct) { b.classList.remove("selected"); b.classList.add("right"); }
+  });
+}
+function showSolution(isReveal) {
+  const t = run.tasks[run.i];
+  const ans = t.answer;
+  let head = isReveal ? "📖 Worked solution" : "📖 Solution check";
+  let answerLine = "";
+  if (t.kind === "xy") answerLine = `<div style="margin-top:6px"><b>Answer: ${ans.type === "point" ? pt(ans.x, ans.y) : ans.type === "none" ? NOSOL : INF}</b></div>`;
+  $("solution").innerHTML = `<b>${head}</b><ol>${t.sol.map(s => `<li>${s}</li>`).join("")}</ol>${answerLine}`;
+  $("solution").classList.add("show");
+  if (t.graph) drawGraph(t, true);
+}
+function nextButton() {
+  const last = run.i === run.tasks.length - 1;
+  $("qactions").innerHTML = `<button class="btn blue" id="nextBtn">${last ? "Finish Station 🏁" : "Next Problem ➜"}</button>`;
+  $("nextBtn").addEventListener("click", () => { if (last) finish(); else { run.i++; renderTask(); } });
+  $("nextBtn").focus({ preventScroll: true });
+}
+
+function fishPop(n) {
+  const r = $("checkBtn") ? $("checkBtn").getBoundingClientRect() : $("qcard").getBoundingClientRect();
+  for (let k = 0; k < n; k++) {
+    const f = document.createElement("div");
+    f.className = "fishpop"; f.textContent = "🐟";
+    f.style.left = (r.left + 30 + k * 34) + "px"; f.style.top = (r.top - 10) + "px";
+    f.style.animationDelay = (k * 0.12) + "s";
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1600);
+  }
+}
+
+/* =========================================================
+   GRAPHING
+   ========================================================= */
+function drawGraph(t, showPoint) {
+  const cv = $("graph"), ctx = cv.getContext("2d");
+  const W = cv.width, N = 10, pad = 30, sc = (W - 2 * pad) / (2 * N);
+  const X = x => pad + (x + N) * sc, Y = y => pad + (N - y) * sc;
+  ctx.clearRect(0, 0, W, W);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, W);
+  for (let i = -N; i <= N; i++) {
+    ctx.strokeStyle = i === 0 ? "#222" : "#dde5ee"; ctx.lineWidth = i === 0 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(X(i), Y(-N)); ctx.lineTo(X(i), Y(N)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(-N), Y(i)); ctx.lineTo(X(N), Y(i)); ctx.stroke();
+  }
+  const colors = ["#1c7ed6", "#e8590c"];
+  t.std.forEach((ln, k) => {
+    const [a, b, c] = ln;
+    ctx.strokeStyle = colors[k]; ctx.lineWidth = 3.5; ctx.lineCap = "round";
+    if (t.answer.type === "inf" && k === 1) { ctx.setLineDash([10, 9]); ctx.lineWidth = 3.5; }
+    ctx.beginPath();
+    if (b === 0) { const x = c / a; ctx.moveTo(X(x), Y(-N)); ctx.lineTo(X(x), Y(N)); }
+    else { const f = x => (c - a * x) / b; ctx.moveTo(X(-N), Y(f(-N))); ctx.lineTo(X(N), Y(f(N))); }
+    ctx.stroke(); ctx.setLineDash([]);
+  });
+  // mask outside grid
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, W, pad - 1); ctx.fillRect(0, W - pad + 1, W, pad); ctx.fillRect(0, 0, pad - 1, W); ctx.fillRect(W - pad + 1, 0, pad, W);
+  ctx.fillStyle = "#555"; ctx.font = "12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let i = -N; i <= N; i += 2) if (i) { ctx.fillText(neg(i), X(i), Y(0) + 3); }
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let i = -N; i <= N; i += 2) if (i) { ctx.fillText(neg(i), X(0) - 4, Y(i)); }
+  if (showPoint && t.answer.type === "point") {
+    const { x, y } = t.answer;
+    ctx.fillStyle = "#2f9e44"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(X(x), Y(y), 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.font = "bold 15px sans-serif"; ctx.fillStyle = "#2b8a3e"; ctx.textAlign = x > 5 ? "right" : "left"; ctx.textBaseline = "bottom";
+    ctx.fillText(pt(x, y), X(x) + (x > 5 ? -10 : 10), Y(y) - 8);
+  }
+  $("legend").innerHTML = `<span style="color:var(--l1)">${fmtEq(t.eqs[0])}</span><span style="color:var(--l2)">${fmtEq(t.eqs[1])}${t.answer.type === "inf" ? " (dashed)" : ""}</span>`;
+  $("graphwrap").classList.add("show");
+}
+
+/* =========================================================
+   RESULTS
+   ========================================================= */
+function finish() {
+  const s = run.station;
+  const pct = run.fish / run.max;
+  const stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1;
+  save.stars[s.id] = Math.max(save.stars[s.id] || 0, stars);
+  const newlyPacked = s.item && !save.packed[s.id];
+  if (s.item) save.packed[s.id] = true;
+  const allPacked = STATIONS.every(x => save.packed[x.id]);
+  const firstFull = allPacked && !save.celebrated;
+  if (firstFull) save.celebrated = true;
+  let bonus = 0;
+  if (s.id === "blizzard" && stars === 3) { bonus = 5; save.fish += bonus; }
+  store.set(save); updateTop();
+  $("progBar").style.width = "100%";
+  sfx.win();
+
+  const msg = stars === 3 ? "Purr-fection! You're ready for the quiz!" : stars === 2 ? "Nice work! A little more practice and you'll be unstoppable." : "Good effort! Review the solutions and try this station again for new problems.";
+  const missedList = run.missed.length ? `<div class="review-list"><b>📝 Review these before the quiz:</b><ul>${run.missed.map(m => `<li>${m.label ? `${m.scenario.title}, part ${m.step} (${m.label})` : m.eqs ? m.eqs.map(e => ie(e)).join(" &nbsp;&amp;&nbsp; ") : m.prompt.replace(/<[^>]+>/g, "").slice(0, 80)}</li>`).join("")}</ul></div>` : "";
+  $("resultsCard").innerHTML = `
+    <h2>${s.icon} ${s.name} complete!</h2>
+    <div class="bigstars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>
+    ${s.item ? `<div class="item">${s.item}</div><div><b>${s.cat}</b> packed the <b>${s.itemName}</b>!${newlyPacked ? " 🧳 Added to the suitcase." : ""}</div>` : `<div class="item">🌨️</div>`}
+    <p>${msg}</p>
+    <div class="tally"><div>🐟 ${run.fish} / ${run.max} treats</div><div>🎯 ${run.firstTry} / ${run.tasks.length} first try</div>${bonus ? `<div>⭐ +${bonus} blizzard bonus!</div>` : ""}</div>
+    ${missedList}
+    ${firstFull ? `<h2 style="margin-top:12px">🎉 The suitcase is packed! 🎉</h2><p style="font-size:1.1rem">The whole Cat Crew is headed to the cabin for winter break: 🐱🐈‍⬛🐈🐾<br>Thanks to you, ${save.name || "Agent"}! Keep playing to earn 3 stars everywhere.</p>` : ""}
+    <div class="actions" style="justify-content:center">
+      <button class="btn" id="againBtn">🔁 Play again (new problems)</button>
+      <button class="btn blue" id="mapBtn">🏠 Back to the cabin</button>
+    </div>`;
+  $("againBtn").addEventListener("click", () => startRound(s.id));
+  $("mapBtn").addEventListener("click", () => { renderMap(); show("map"); });
+  show("results");
+  confetti(firstFull ? 70 : stars * 12);
+}
+function confetti(n) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const bits = ["❄️", "🐟", "🧶", "⭐", "🐾", "🎁"];
+  for (let k = 0; k < n; k++) {
+    const c = document.createElement("div");
+    c.className = "confetti"; c.textContent = pick(bits);
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.animationDelay = Math.random() * 1.2 + "s";
+    c.style.fontSize = (1.2 + Math.random() * 1.4) + "rem";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4800);
+  }
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function makeSnow() {
+  const box = $("snow");
+  for (let k = 0; k < 45; k++) {
+    const f = document.createElement("div");
+    f.className = "flake"; f.textContent = Math.random() < 0.5 ? "❄" : "•";
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = (8 + Math.random() * 16) + "px";
+    f.style.animationDuration = (8 + Math.random() * 12) + "s";
+    f.style.animationDelay = (-Math.random() * 20) + "s";
+    f.style.opacity = 0.3 + Math.random() * 0.6;
+    box.appendChild(f);
+  }
+}
+$("nameInput").value = save.name || "";
+$("startBtn").addEventListener("click", () => {
+  save.name = $("nameInput").value.trim().slice(0, 24);
+  store.set(save);
+  renderMap(); show("map");
+});
+$("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") $("startBtn").click(); });
+$("homeBtn").addEventListener("click", () => {
+  if (run && $("screen-play").classList.contains("active") && !confirm("Leave this station? Your progress in this round will be lost.")) return;
+  renderMap(); show("map");
+});
+$("soundBtn").addEventListener("click", () => { sound = !sound; $("soundBtn").textContent = sound ? "🔊" : "🔇"; });
+makeSnow();
+updateTop();
+
+// exposed for automated testing only
+window.__catGame = { GRAPH, SUB, CONCEPT, WORD, solveStd, get run() { return run; } };
+})();
+</script>
+</body>
+</html>
