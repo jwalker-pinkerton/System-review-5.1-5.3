@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Purr-fect Winter Break: Systems of Equations Review</title>
+<meta name="claude:search" content="A cat-themed review game for Algebra 1 systems of linear equations. Students solve systems by graphing and substitution, identify one, no or infinitely many solutions, and work through multi-part word problems, earning fish treats and getting tiered hints after wrong answers. Snowy night backdrop with a scarf-wearing cat mascot and a winter break packing suitcase.">
 <style>
   :root {
     --night: #13294b;
@@ -524,6 +525,7 @@ let save = Object.assign({ name: "", fish: 0, stars: {}, packed: {}, celebrated:
 let sound = true;
 let streak = 0;
 let run = null;   // current round
+let leaveArmed = false;
 
 const $ = id => document.getElementById(id);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1012,7 +1014,13 @@ $("startBtn").addEventListener("click", () => {
 });
 $("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") $("startBtn").click(); });
 $("homeBtn").addEventListener("click", () => {
-  if (run && $("screen-play").classList.contains("active") && !confirm("Leave this station? Your progress in this round will be lost.")) return;
+  const playing = run && $("screen-play").classList.contains("active") && run.i + (run.state && run.state.done ? 1 : 0) > 0;
+  if (playing && !leaveArmed) {
+    leaveArmed = true; setTimeout(() => { leaveArmed = false; }, 4000);
+    setCat("oops"); say("Leaving already? Your progress in this round will be lost. Tap 🏠 Map again to leave.");
+    return;
+  }
+  leaveArmed = false;
   renderMap(); show("map");
 });
 $("soundBtn").addEventListener("click", () => { sound = !sound; $("soundBtn").textContent = sound ? "🔊" : "🔇"; });
